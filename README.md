@@ -1,59 +1,36 @@
 # Kill Confirmed
 
 <p align="center">
-  <img src="docs/icon.png" alt="Kill Confirmed" width="128" />
+  <img src="docs/icon.png" alt="Kill Confirmed" width="128" height="128" />
 </p>
 
-**Kill Confirmed** mints a fire-resistant **Dog Tag** (`kill_confirmed:dog_tag`) whenever a player falls, and includes a **108-slot vanilla Dog Tag Case** (`kill_confirmed:dog_tag_case`) to collect, search, sort, and inspect your trophies.
+**Kill Confirmed** drops a fire-resistant **Dog Tag** whenever a player dies — recording how they died, where it happened, and their level — and adds a **108-slot Dog Tag Case** to collect, search, and organize trophies on PvP or survival servers.
 
-Standalone single JAR with zero external dependencies (no Fabric API required).
-
----
+![Dog Tag Inscription](docs/screenshots/01-dog-tag-epitaph.png)
 
 ## Features
 
-### Dog Tag (`kill_confirmed:dog_tag`)
-- **Fire & Lava Resistant by Default** (`fire_resistant = true`): metal dog tags survive lava pools and fire deaths.
-- **Restrained 3-Line Epitaph Lore**:
-  1. Death narrative (`death_message`, `#CCCCCC`, non-italic)
-  2. Automatic landmark & coordinates (`⌖ <structure or biome> · (x, y, z)`)
-  3. Experience level & world day (`✦ Lv.<level> · Day <day>`)
-- **Built-in Landmark Detection (`location`)**: detects the structure at the death site (e.g. Ancient City, Nether Fortress) and falls back to the biome name automatically.
-- **Right-Click Inspection**: right-clicking a held dog tag plays a subtle metallic chain chime and prints its full epitaph to chat.
-- **Anti-Farm Cooldown**: configurable per-player cooldown (`cooldown_seconds`, default `0`).
-- **Extensible Template & Java API**: supports all 11 built-in placeholders (`player`, `killer`, `weapon`, `death_message`, `location`, `x`, `y`, `z`, `dimension`, `level`, `day`), optional `mcfunction` hooks, and `KillConfirmedApi.registerPlaceholder(...)`.
+### Dog Tags (`kill_confirmed:dog_tag`)
+- **Survives fire & lava**: Enabled by default (`fire_resistant = true`) so lava deaths still leave a recoverable tag behind.
+- **Death inscription**: Records the death message, nearest structure or biome with coordinates (`Ancient City · (-412, -48, 860)`), experience level, and world day.
+- **Right-click to share**: Right-clicking with a dog tag in hand plays a metallic clink and prints its inscription to chat.
+- **Flexible drop rules**: Drop tags on the ground at the death spot (`"death_position"`) or place them directly into the player's respawn inventory (`"respawn_inventory"`), with an optional `player_kills_only` filter and anti-farm cooldown.
+- **Custom lore templates**: Customize the tooltip lines in `config/kill_confirmed.toml` using built-in placeholders (`player`, `killer`, `weapon`, `death_message`, `location`, `x`, `y`, `z`, `dimension`, `level`, `day`) or run an optional `mcfunction` on death.
 
 ### Dog Tag Case (`kill_confirmed:dog_tag_case`)
-- **Pure Vanilla Dual-Section Container GUI**: standard `#C6C6C6` stone container with a `9×6` visible grid, vanilla Creative/Stonecutter-style vertical scrollbar over **108 slots (`9×12`)**, and standard player inventory + hotbar below (with the open case slot locked).
-- **Full Native Slot Controls**: left-click grab/place, right-click split, Shift+left-click `quickMoveStack` across all 108 slots, number keys `1–9` swap, and native dog tag tooltips.
-- **Lightweight Vanilla Micro-Widgets**:
-  - Compact recessed search bar that highlights matching tags and dims non-matches in real time.
-  - **Auto-Pickup Toggle**: automatically routes picked-up ground dog tags straight into your carried case with `BUNDLE_INSERT` feedback.
-  - **One-Click Sort**: cycles between *Newest*, *By Victim*, and *By Level* and compacts the case.
-  - **Casualty Stats Plaque**: hover to view `Stored: N / 108` and the Top 5 most frequent victims (holding `Shift` on the item tooltip expands the Top 3).
-- **Bundle-Style Quick Insert/Extract**: right-click a dog tag onto a case (or a case onto a dog tag) in any inventory screen to insert, or right-click an empty slot to pop the last tag.
-- **Acquisition (All Configurable)**:
-  - Crafting recipe: `name_tag` center, `iron_ingot` top/bottom, `leather` left/right, `iron_nugget` corners.
-  - Rare structure chest loot (`8%`) in Ancient Cities, Strongholds, Bastion Remnants, Mineshafts, and Woodland Mansions.
-  - Rare Wandering Trader offer (`20` emeralds).
+- **108-slot scrollable case**: Store a large collection of dog tags in a single item without filling chests.
+- **Search, sort & stats**: Filter tags by name or cause of death in the search box, sort in one click (*Newest*, *By Victim*, *By Level*), and check total stored tags plus the most frequent victims on the side summary panel.
+- **Auto-pickup & bundle-style controls**: Toggle **Auto-Pickup** inside the case so ground dog tags go straight into your carried case when walked over, or right-click tags onto the case in any inventory screen to insert and pop them quickly.
+- **How to get one** *(all toggleable)*:
+  - **Crafting**: Name Tag in the center, Iron Ingots top/bottom, Leather left/right, Iron Nuggets in the corners.
+  - **Dungeon loot**: Found occasionally in Ancient Cities, Strongholds, Bastion Remnants, Mineshafts, and Woodland Mansions.
+  - **Wandering Trader**: Rare trade for 20 Emeralds.
 
----
-
-## Supported Matrix (10 Targets)
-
-| Minecraft | Loaders | Java |
-| --- | --- | --- |
-| `1.20.1` | Fabric, Forge | 17 |
-| `1.21.1` | Fabric, NeoForge | 21 |
-| `26.1.2` | Fabric, NeoForge | 25 |
-| `26.2` | Fabric, NeoForge | 25 |
-| `26.3` | Fabric, NeoForge | 25 |
-
----
+![Dog Tag Case](docs/screenshots/02-dog-tag-case.png)
 
 ## Configuration
 
-Stored at `config/kill_confirmed.toml` and editable in-game via the native **Kill Confirmed Settings** screen (Mod Menu on Fabric, Mods menu on Forge / NeoForge):
+Edit in-game via **Mod Menu** (Fabric) or **Mods → Config** (Forge / NeoForge), or edit `config/kill_confirmed.toml`:
 
 ```toml
 drop = "death_position"           # "death_position" or "respawn_inventory"
@@ -66,24 +43,24 @@ enable_wanderer_trade = true
 function = ""
 ```
 
----
+## Supported Versions
 
-## Building & Verification
+Standalone JAR with no external library dependencies (no Fabric API required).
 
-Install the local `pre-push` verification hook once per clone:
+| Minecraft | Loaders | Java |
+| --- | --- | --- |
+| `1.20.1` | Fabric, Forge | 17 |
+| `1.21.1` | Fabric, NeoForge | 21 |
+| `26.1.2` | Fabric, NeoForge | 25 |
+| `26.2` | Fabric, NeoForge | 25 |
+| `26.3` | Fabric, NeoForge | 25 |
+
+## Building
 
 ```bash
 ./scripts/setup-hooks.sh
+./scripts/verify.sh [--container]
 ```
-
-Run the full 10-target matrix build and all three verification gates (Property bombardment, 10-JAR Architecture contract audit, headless Screen lifecycle, and Packaged-JAR `1.21.1` NeoForge E2E `GameTestServer`):
-
-```bash
-./scripts/verify.sh              # Native (auto-falls back to container if JDK 17/21/25 missing)
-./scripts/verify.sh --container  # Run inside Ubuntu 24.04 + Temurin 17/21/25 + xvfb-run (Dockerfile.verify)
-```
-
-All 10 verified JARs and `manifest.json` are written to `build/releases/`.
 
 ## License
 
