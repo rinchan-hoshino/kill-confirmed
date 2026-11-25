@@ -42,26 +42,3 @@ enable_case_loot = true
 enable_wanderer_trade = true
 function = ""
 ```
-
-## Supported Versions
-
-Standalone JAR with no external library dependencies (no Fabric API required).
-
-| Minecraft | Loaders | Java |
-| --- | --- | --- |
-| `1.20.1` | Fabric, Forge | 17 |
-| `1.21.1` | Fabric, NeoForge | 21 |
-| `26.1.2` | Fabric, NeoForge | 25 |
-| `26.2` | Fabric, NeoForge | 25 |
-| `26.3` | Fabric, NeoForge | 25 |
-
-## Building
-
-```bash
-./scripts/setup-hooks.sh
-./scripts/verify.sh [--container]
-```
-
-## License
-
-[GPL-3.0-only](LICENSE)

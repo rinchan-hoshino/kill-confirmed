@@ -39,15 +39,3 @@ enable_case_loot = true
 enable_wanderer_trade = true
 function = ""
 ```
-
-## 支持版本
-
-单 JAR 独立运行，无需任何前置库（Fabric 亦无需 Fabric API）。
-
-- **Minecraft**：`1.20.1`、`1.21.1`、`26.1.2`、`26.2`、`26.3`
-- **加载器**：Fabric、Forge（1.20.1）、NeoForge（1.21.1+）
-
-## 下载
-
-- [Modrinth](https://modrinth.com/mod/kill-confirmed)
-- [GitHub Releases](https://github.com/rinchan-hoshino/kill-confirmed/releases)
