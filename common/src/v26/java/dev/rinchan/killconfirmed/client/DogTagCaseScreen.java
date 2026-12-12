@@ -9,17 +9,15 @@ import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /** 100% vanilla-style dual-section stone container screen for the 108-slot Dog Tag Case (26.x). */
-public final class DogTagCaseScreen extends AbstractContainerScreen<DogTagCaseMenu> {
+public final class DogTagCaseScreen extends VersionedContainerScreen<DogTagCaseMenu> {
     private static final int PANEL_W = 194;
     private static final int PANEL_H = 222;
 
@@ -81,7 +79,7 @@ public final class DogTagCaseScreen extends AbstractContainerScreen<DogTagCaseMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    protected void renderCaseBackground(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int x = this.leftPos;
         int y = this.topPos;
 
@@ -144,8 +142,7 @@ public final class DogTagCaseScreen extends AbstractContainerScreen<DogTagCaseMe
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    protected void renderCaseOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 
         if (this.searchQuery != null && !this.searchQuery.isBlank()) {
             for (int i = 0; i < DogTagCaseModel.VISIBLE_SLOTS; i++) {
@@ -197,7 +194,7 @@ public final class DogTagCaseScreen extends AbstractContainerScreen<DogTagCaseMe
             }
             g.setTooltipForNextFrame(this.font, lines, Optional.empty(), mouseX, mouseY);
         } else {
-            this.extractTooltip(g, mouseX, mouseY);
+            this.renderVanillaSlotTooltip(g, mouseX, mouseY);
         }
     }
 
@@ -267,7 +264,7 @@ public final class DogTagCaseScreen extends AbstractContainerScreen<DogTagCaseMe
 
     private void updateScrollFromMouse(double mouseY) {
         double rel = (mouseY - (this.topPos + SCROLL_Y) - THUMB_H / 2.0) / (SCROLL_H - THUMB_H);
-        int target = Mth.clamp((int) Math.round(rel * DogTagCaseModel.MAX_SCROLL_ROW), 0, DogTagCaseModel.MAX_SCROLL_ROW);
+        int target = Math.clamp((int) Math.round(rel * DogTagCaseModel.MAX_SCROLL_ROW), 0, DogTagCaseModel.MAX_SCROLL_ROW);
         if (target != this.menu.scrollRow()) {
             sendButton(DogTagCaseMenu.BUTTON_SCROLL_BASE + target);
         }

@@ -227,11 +227,11 @@ public final class DogTagCaseMenu extends AbstractContainerMenu {
         return count;
     }
 
-    private final class CaseWindowSlot extends Slot {
+    private final class CaseWindowSlot extends VersionedSlot {
         private final int visibleIndex;
 
         CaseWindowSlot(int visibleIndex, int x, int y) {
-            super(serverSide ? backingContainer : clientWindow, visibleIndex, x, y);
+            super(serverSide ? backingContainer : clientWindow, visibleIndex, x, y, SlotKind.CONTAINER);
             this.visibleIndex = visibleIndex;
         }
 
@@ -293,11 +293,11 @@ public final class DogTagCaseMenu extends AbstractContainerMenu {
         }
     }
 
-    private final class LockablePlayerSlot extends Slot {
+    private final class LockablePlayerSlot extends VersionedSlot {
         private final int invSlot;
 
         LockablePlayerSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, slot < 9 ? SlotKind.HOTBAR : SlotKind.INVENTORY);
             this.invSlot = slot;
         }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build all 10 supported loader/version targets from profiles.json and verify zero-RinLib JARs."""
+"""Build all supported loader/version targets from profiles.json and verify zero-RinLib JARs."""
 import argparse
 import fcntl
 import hashlib
@@ -59,6 +59,23 @@ def verify_jar(jar_path: Path, minecraft: str, loader: str):
                     f"Unexpected pack_format == 15 pack.mcmeta in {jar_path.name}"
                 )
 
+        refmaps = sorted(n for n in names if n.endswith(".refmap.json"))
+        mixin_jsons = sorted(n for n in names if n.endswith(".mixins.json"))
+        for mixin_json in mixin_jsons:
+            mixin_cfg = json.loads(zf.read(mixin_json).decode("utf-8"))
+            declared_refmap = mixin_cfg.get("refmap")
+            if refmaps:
+                if not declared_refmap or declared_refmap not in refmaps:
+                    raise RuntimeError(
+                        f"{jar_path.name} contains refmap(s) {refmaps} but {mixin_json} "
+                        f"declares refmap={declared_refmap!r}"
+                    )
+            elif declared_refmap:
+                raise RuntimeError(
+                    f"{jar_path.name} has no *.refmap.json but {mixin_json} "
+                    f"declares dangling refmap={declared_refmap!r}"
+                )
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -73,6 +90,8 @@ def main():
         if line.startswith("mod_version=")
     )
     output = ROOT / "build/releases"
+    if not args.profile and not args.loader and output.exists():
+        shutil.rmtree(output)
     output.mkdir(parents=True, exist_ok=True)
     lock = (ROOT / "build/matrix.lock").open("w")
     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -88,7 +107,8 @@ def main():
         if not loaders:
             continue
         env = os.environ.copy()
-        daemon_java = all_jdks.get(21) if profile["java"] < 21 else all_jdks[profile["java"]]
+        # fabric-loom 1.20+ requires Gradle itself to run on Java 25+, while Java 17/21 are used via toolchain.
+        daemon_java = all_jdks.get(25) or all_jdks[profile["java"]]
         env["JAVA_HOME"] = daemon_java
 
         tasks = [f":{loader}:clean" for loader in loaders] + [f":{loader}:build" for loader in loaders]

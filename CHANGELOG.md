@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.3
+
+### Added
+- **Minecraft 26.4 Support**: Added `26.4` (`Fabric` & `NeoForge`, Java 25) to `profiles.json`, expanding the release matrix to 12 targets (`VersionedConfigScreen` and `VersionedContainerScreen` bridge 26.4's single-argument `extractRenderState(GuiGraphicsExtractor)` and `extractBackground(GuiGraphicsExtractor)`).
+
+### Fixed
+- **Obfuscated Mixin Refmap Declarations & Guardrails**: Added `"refmap": "kill_confirmed.refmap.json"` to `common/src/v120/resources/kill_confirmed.mixins.json` and conditionally injected `"refmap"` on obfuscated Fabric builds (`1.20.1` / `1.21.1`) without creating dangling refmaps on unobfuscated `26.x` or NeoForge builds. Enforced permanent `*.refmap.json` ↔ `*.mixins.json` validation in both `ArchitectureContractTest` and `scripts/build-matrix.py`.
+- **Build Hygiene**: Replaced hardcoded version checks in Gradle scripts with `mcAtLeast(major, minor)` and ensured full `build-matrix.py` runs clean stale JARs from `build/releases/`.
+
 ## 2.0.2
 
 ### Fixed

@@ -73,21 +73,27 @@ fi
 export JAVA_17_HOME JAVA_21_HOME JAVA_25_HOME
 cd "${ROOT}"
 
-echo "==> [1/3] Building all 10 matrix targets (build-matrix.py)..."
+JDK_PATHS="${JAVA_17_HOME},${JAVA_21_HOME},${JAVA_25_HOME}"
+
+echo "==> [1/3] Building all 12 matrix targets (build-matrix.py)..."
 python3 scripts/build-matrix.py
 
-echo "==> [2/3] Running Property, ScreenLifecycle & full 10-JAR ArchitectureContract gates..."
-JAVA_HOME="${JAVA_21_HOME}" ./gradlew :neoforge:test \
+echo "==> [2/3] Running Property, ScreenLifecycle & full 12-JAR ArchitectureContract gates..."
+JAVA_HOME="${JAVA_25_HOME}" ./gradlew :neoforge:test \
     -Pminecraft_version=1.21.1 \
     -Ploader=neoforge \
+    -Porg.gradle.java.installations.paths="${JDK_PATHS}" \
     -Dkillconfirmed.scanAllReleases=true \
     --no-configuration-cache \
+    --max-workers=2 \
     --rerun-tasks
 
 echo "==> [3/3] Running Packaged-JAR E2E GameTest Server (1.21.1 NeoForge)..."
-JAVA_HOME="${JAVA_21_HOME}" ./gradlew :neoforge:runGameTestServer \
+JAVA_HOME="${JAVA_25_HOME}" ./gradlew :neoforge:runGameTestServer \
     -Pminecraft_version=1.21.1 \
     -Ploader=neoforge \
-    --no-configuration-cache
+    -Porg.gradle.java.installations.paths="${JDK_PATHS}" \
+    --no-configuration-cache \
+    --max-workers=2
 
 echo "==> ALL VERIFICATION GATES PASSED."

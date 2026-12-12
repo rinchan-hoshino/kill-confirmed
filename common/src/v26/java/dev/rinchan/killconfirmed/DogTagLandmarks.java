@@ -21,7 +21,8 @@ public final class DogTagLandmarks {
         var structureManager = level.structureManager();
         Map<Structure, LongSet> structures = structureManager.getAllStructuresAt(pos);
         for (Structure structure : structures.keySet()) {
-            if (structureManager.getStructureAt(pos, structure).isValid()) {
+            var start = structureManager.getStructureAt(pos, structure);
+            if (start != null && !start.getPieces().isEmpty()) {
                 Identifier key = structureRegistry.getKey(structure);
                 if (key != null) {
                     return new Landmark(key, format("structure", key));

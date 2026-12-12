@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Native zero-dependency configuration screen for Kill Confirmed (26.x). */
-public final class KillConfirmedConfigScreen extends Screen {
+public final class KillConfirmedConfigScreen extends VersionedConfigScreen {
     private final Screen parent;
     private DropStrategy dropStrategy;
     private boolean playerKillsOnly;
@@ -159,8 +159,7 @@ public final class KillConfirmedConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    protected void renderConfigContent(GuiGraphicsExtractor g) {
         g.centeredText(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
         if (this.cooldownBox != null) {
             g.text(this.font, Component.translatable("screen.kill_confirmed.cooldown_seconds"),

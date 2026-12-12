@@ -34,6 +34,7 @@ class ArchitectureContractTest {
             "dev/rinchan/killconfirmed/client/");
 
     private static final Pattern MIXIN_PACKAGE = Pattern.compile("\"package\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern MIXIN_REFMAP = Pattern.compile("\"refmap\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern MIXIN_ARRAY = Pattern.compile("\"(?:mixins|client|server)\"\\s*:\\s*\\[([^\\]]*)\\]");
     private static final Pattern JSON_STRING = Pattern.compile("\"([^\"]+)\"");
     private static final Pattern JAVA_PACKAGE = Pattern.compile("(?m)^\\s*package\\s+([a-zA-Z0-9_.]+)\\s*;");
@@ -140,19 +141,27 @@ class ArchitectureContractTest {
         assertTrue(unregistered.isEmpty(),
                 "@Mixin source classes not registered in any *.mixins.json:\n" + String.join("\n", unregistered));
 
-        // Also validate Direction 1 across all release JARs when scanning full matrix
+        // Also validate Direction 1 and *.refmap.json <-> *.mixins.json binding across all release JARs
+        List<String> refmapViolations = new ArrayList<>();
         for (Path jarPath : targetJars()) {
-            if (jarPath.equals(primaryJar)) continue;
             Set<String> classes = new HashSet<>();
             Set<String> mixins = new HashSet<>();
+            Set<String> refmaps = new HashSet<>();
+            List<String> mixinJsonNames = new ArrayList<>();
+            List<String> mixinJsonContents = new ArrayList<>();
             try (JarFile jar = new JarFile(jarPath.toFile())) {
                 Enumeration<JarEntry> entries = jar.entries();
                 while (entries.hasMoreElements()) {
                     JarEntry entry = entries.nextElement();
-                    if (entry.getName().endsWith(".class")) {
-                        classes.add(entry.getName());
-                    } else if (entry.getName().endsWith(".mixins.json")) {
+                    String name = entry.getName();
+                    if (name.endsWith(".class")) {
+                        classes.add(name);
+                    } else if (name.endsWith(".refmap.json")) {
+                        refmaps.add(name);
+                    } else if (name.endsWith(".mixins.json")) {
                         String json = new String(jar.getInputStream(entry).readAllBytes(), StandardCharsets.UTF_8);
+                        mixinJsonNames.add(name);
+                        mixinJsonContents.add(json);
                         mixins.addAll(parseMixinClasses(json));
                     }
                 }
@@ -162,7 +171,23 @@ class ArchitectureContractTest {
                 assertTrue(classes.contains(fqcn.replace('.', '/') + ".class"),
                         "Missing mixin class " + fqcn + " in " + jarPath.getFileName());
             }
+            for (int i = 0; i < mixinJsonNames.size(); i++) {
+                String jsonName = mixinJsonNames.get(i);
+                Matcher refMatcher = MIXIN_REFMAP.matcher(mixinJsonContents.get(i));
+                String declaredRefmap = refMatcher.find() ? refMatcher.group(1) : null;
+                if (!refmaps.isEmpty()) {
+                    if (declaredRefmap == null || !refmaps.contains(declaredRefmap)) {
+                        refmapViolations.add(jarPath.getFileName() + " (" + jsonName
+                                + "): JAR contains refmap(s) " + refmaps + " but declares refmap=" + declaredRefmap);
+                    }
+                } else if (declaredRefmap != null) {
+                    refmapViolations.add(jarPath.getFileName() + " (" + jsonName
+                            + "): JAR contains no *.refmap.json but declares dangling refmap=" + declaredRefmap);
+                }
+            }
         }
+        assertTrue(refmapViolations.isEmpty(),
+                "Mixin refmap binding violated:\n" + String.join("\n", refmapViolations));
     }
 
     @Test

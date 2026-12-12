@@ -28,6 +28,10 @@ public final class KillConfirmedNeoForge {
     private static final DeferredHolder<MenuType<?>, MenuType<DogTagCaseMenu>> DOG_TAG_CASE_MENU =
             MENUS.register("dog_tag_case", VersionFactory::createDogTagCaseMenuType);
 
+    public static DeferredHolder<MenuType<?>, MenuType<DogTagCaseMenu>> dogTagCaseMenuHolder() {
+        return DOG_TAG_CASE_MENU;
+    }
+
     public KillConfirmedNeoForge(IEventBus modBus) {
         KillConfirmed.initConfig(FMLPaths.CONFIGDIR.get());
         ITEMS.register(modBus);
