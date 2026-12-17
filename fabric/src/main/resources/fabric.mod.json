@@ -22,6 +22,7 @@
   },
   "mixins": [
     "kill_confirmed.mixins.json",
+    "kill_confirmed.fabric.loot.mixins.json",
     {
       "config": "kill_confirmed.fabric.mixins.json",
       "environment": "client"

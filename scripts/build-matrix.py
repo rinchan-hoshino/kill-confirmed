@@ -43,6 +43,39 @@ def verify_jar(jar_path: Path, minecraft: str, loader: str):
         for name in names:
             if "rinlib" in name.lower():
                 raise RuntimeError(f"Forbidden rinlib entry found in {jar_path.name}: {name}")
+            if "LootContainerMixin" in name:
+                raise RuntimeError(f"Forbidden legacy LootContainerMixin entry found in {jar_path.name}: {name}")
+        if loader == "neoforge":
+            required = {
+                "dev/rinchan/killconfirmed/neoforge/DogTagCaseLootModifier.class",
+                "data/kill_confirmed/loot_modifiers/dog_tag_case_chest_loot.json",
+            }
+            if minecraft == "1.21.1":
+                required.add("data/neoforge/loot_modifiers/global_loot_modifiers.json")
+            elif "data/neoforge/loot_modifiers/global_loot_modifiers.json" in names:
+                raise RuntimeError(
+                    f"Unexpected legacy global_loot_modifiers.json in NeoForge {minecraft}: {jar_path.name}"
+                )
+            missing = sorted(required - names)
+            if missing:
+                raise RuntimeError(f"Missing NeoForge GLM entries in {jar_path.name}: {missing}")
+        elif loader == "forge":
+            required = {
+                "dev/rinchan/killconfirmed/forge/DogTagCaseLootModifier.class",
+                "data/forge/loot_modifiers/global_loot_modifiers.json",
+                "data/kill_confirmed/loot_modifiers/dog_tag_case_chest_loot.json",
+            }
+            missing = sorted(required - names)
+            if missing:
+                raise RuntimeError(f"Missing Forge GLM entries in {jar_path.name}: {missing}")
+        elif loader == "fabric":
+            required = {
+                "dev/rinchan/killconfirmed/fabric/mixin/LootTableMixin.class",
+                "kill_confirmed.fabric.loot.mixins.json",
+            }
+            missing = sorted(required - names)
+            if missing:
+                raise RuntimeError(f"Missing Fabric loot hook entries in {jar_path.name}: {missing}")
         if minecraft == "1.20.1" and loader == "forge":
             if "pack.mcmeta" not in names:
                 raise RuntimeError(f"Missing pack.mcmeta in {jar_path.name}")

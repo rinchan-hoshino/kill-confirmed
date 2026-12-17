@@ -23,6 +23,7 @@ sourceSets {
     main {
         java.srcDir root.file('common/src/main/java')
         java.srcDir root.file("common/src/${apiLayer}/java")
+        java.srcDir file(apiLayer == 'v120' ? 'src/v120/java' : 'src/v121_plus/java')
         if (apiLayer == 'v26') {
             java.srcDir root.file(root.mcAtLeast(26, 3) ? 'common/src/v26_3/java' : 'common/src/v26_1/java')
             java.srcDir root.file(root.mcAtLeast(26, 4) ? 'common/src/v26_4/java' : 'common/src/v26_pre4/java')

@@ -8,7 +8,6 @@
     "PlayerListRespawnMixin",
     "ItemEntityMixin",
     "ShapedRecipeMixin",
-    "LootContainerMixin",
     "WanderingTraderMixin"
   ],
   "injectors": {

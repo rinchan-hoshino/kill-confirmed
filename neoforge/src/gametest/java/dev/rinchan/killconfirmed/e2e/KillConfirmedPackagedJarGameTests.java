@@ -38,6 +38,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
@@ -412,6 +417,76 @@ public final class KillConfirmedPackagedJarGameTests {
 
         player.closeContainer();
         helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 120)
+    public static void globalLootModifierInjectsAtMostOneCaseIntoEligibleChestTableWithoutRecursion(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Item dogTagCaseItem = BuiltInRegistries.ITEM.get(DOG_TAG_CASE_ID);
+        Vec3 origin = helper.absoluteVec(new Vec3(2.5, 2.0, 2.5));
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, origin)
+                .create(LootContextParamSets.CHEST);
+
+        var registries = level.getServer().reloadableRegistries();
+        LootTable ancientCity = registries.getLootTable(BuiltInLootTables.ANCIENT_CITY);
+        LootTable spawnBonus = registries.getLootTable(BuiltInLootTables.SPAWN_BONUS_CHEST);
+
+        int totalEligibleCases = 0;
+        for (int i = 1; i <= 200; i++) {
+            List<ItemStack> drops = ancientCity.getRandomItems(params, i * 31L);
+            int rollCases = 0;
+            for (ItemStack stack : drops) {
+                if (stack.getItem() == dogTagCaseItem) {
+                    rollCases += stack.getCount();
+                }
+            }
+            if (rollCases > 1) {
+                helper.fail("GLM injected " + rollCases + " dog_tag_case items in a single roll (expected <= 1)");
+                return;
+            }
+            totalEligibleCases += rollCases;
+        }
+        if (totalEligibleCases == 0) {
+            helper.fail("Expected at least 1 dog_tag_case across 200 ancient_city rolls via Global Loot Modifier");
+            return;
+        }
+
+        for (int i = 1; i <= 100; i++) {
+            for (ItemStack stack : spawnBonus.getRandomItems(params, i * 17L)) {
+                if (stack.getItem() == dogTagCaseItem) {
+                    helper.fail("GLM unexpectedly injected dog_tag_case into ineligible table spawn_bonus_chest");
+                    return;
+                }
+            }
+        }
+
+        KillConfirmedConfig original = KillConfirmed.config();
+        try {
+            KillConfirmedConfig disabled = new KillConfirmedConfig(
+                    original.dropStrategy(),
+                    original.playerKillsOnly(),
+                    original.fireResistant(),
+                    original.cooldownSeconds(),
+                    original.enableDogTagCaseRecipe(),
+                    false,
+                    original.enableWandererTrade(),
+                    original.function(),
+                    original.loreLines(),
+                    original.loreTemplate());
+            KillConfirmed.saveConfig(disabled);
+            for (int i = 1; i <= 100; i++) {
+                for (ItemStack stack : ancientCity.getRandomItems(params, i * 31L)) {
+                    if (stack.getItem() == dogTagCaseItem) {
+                        helper.fail("GLM injected dog_tag_case even when enable_case_loot=false");
+                        return;
+                    }
+                }
+            }
+            helper.succeed();
+        } finally {
+            KillConfirmed.saveConfig(original);
+        }
     }
 
     private static ServerPlayer createRealServerPlayer(ServerLevel level, UUID uuid, String name, BlockPos pos) {

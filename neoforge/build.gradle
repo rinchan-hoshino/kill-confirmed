@@ -21,6 +21,9 @@ if (apiLayer == 'v26') {
 }
 sourceSets.main.resources.srcDir root.file('common/src/main/resources')
 sourceSets.main.resources.srcDir root.file("common/src/${apiLayer}/resources")
+if (apiLayer == 'v121') {
+    sourceSets.main.resources.srcDir 'src/v121/resources'
+}
 sourceSets.test.java.srcDir root.file('common/src/test/java')
 if (apiLayer == 'v121') {
     sourceSets.test.java.srcDir 'src/testV121/java'

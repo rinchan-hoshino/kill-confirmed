@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.4
+
+### Fixed
+- **Lootr Compatibility & Standard Loot Table Injection**: Completely removed `LootContainerMixin` (which previously hooked `RandomizableContainer.unpackLootTable` and scheduled `container.getItem()` scans that infinitely re-triggered Lootr's persistent loot-table chests). Replaced with zero-recursion loot-generation hooks:
+  - **NeoForge (`1.21.1`, `26.1.2`–`26.4`) & Forge (`1.20.1`)**: Native `IGlobalLootModifier` (`DogTagCaseLootModifier`) registered via `GLOBAL_LOOT_MODIFIER_SERIALIZERS` with standard loot modifier data JSONs (`global_loot_modifiers.json` on `1.20.1` Forge / `1.21.1` NeoForge; direct registry-folder `loot_modifiers/` on `26.x` NeoForge).
+  - **Fabric (`1.20.1`, `1.21.1`, `26.1.2`–`26.4`)**: Zero-dependency `LootTableMixin` appending at most 1 `dog_tag_case` directly to `LootTable.getRandomItems(LootContext)` without touching any `BlockEntity` or scheduling server ticks.
+- **Verification**: Added packaged-JAR E2E GameTest verifying Global Loot Modifier chest loot injection (`<= 1` per roll, table filtering, `enable_case_loot` toggle) and hard JAR hygiene guardrails banning `LootContainerMixin` across all 12 release targets.
+
 ## 2.0.3
 
 ### Added

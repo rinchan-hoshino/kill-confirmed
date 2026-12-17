@@ -206,6 +206,9 @@ class ArchitectureContractTest {
                     if (lower.contains("rinlib")) {
                         leaks.add(jarPath.getFileName() + " :: forbidden rinlib entry: " + name);
                     }
+                    if (name.contains("LootContainerMixin")) {
+                        leaks.add(jarPath.getFileName() + " :: forbidden legacy LootContainerMixin entry: " + name);
+                    }
                     if (name.startsWith("com/terraformersmc/modmenu/")) {
                         leaks.add(jarPath.getFileName() + " :: leaked modmenu stub entry: " + name);
                     }
