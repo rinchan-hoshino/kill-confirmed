@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.5
+
+### Changed
+- **Dog Tag Case Item Icon**: Redesigned `dog_tag_case.png` in authentic 16×16 Minecraft Jappa pixel-art style as a front-facing horizontal Tarkov-inspired dark-charcoal EVA hard-shell zippered pouch with metallic wrap-around zipper teeth, side zipper puller, embossed anti-shock ribs, steel-silver dog tag emblem (harmonized with `dog_tag.png`), and tactical red accent.
+
 ## 2.0.4
 
 ### Fixed

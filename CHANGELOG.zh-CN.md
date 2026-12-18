@@ -1,5 +1,9 @@
 # 更新日志
 
+## 2.0.5
+
+- **狗牌收纳盒物品图标重绘**：将 `dog_tag_case.png` 重绘为纯正 16×16 Minecraft Jappa 像素风的塔科夫正脸横版深炭灰 EVA 硬壳拉链包，配备环绕金属银色拉链轨与侧边拉链头、防撞压纹、与 `dog_tag.png` 同色系的钢银狗牌徽章及战术红点标识。
+
 ## 2.0.4
 
 - **彻底根治与 Lootr 冲突并改用标准战利品注入**：完全删除此前注入 `RandomizableContainer.unpackLootTable` 并通过 `server.execute()` 扫描 `container.getItem()` 的 `LootContainerMixin`（该逻辑会在 Lootr 永不清空 `lootTable` 的箱子上链式递归无限刷出狗牌收纳盒），改为零递归、不触碰 `BlockEntity` 的战利品生成阶段注入：
