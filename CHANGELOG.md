@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.6
+
+### Added
+- **Minecraft 26.4.1 Support**: Updated the `26.4` profiles to `26.4.1` (`Fabric` & `NeoForge`, Java 25, Fabric Loader `0.20.1`, NeoForge `26.4.1.5-beta`).
+
 ## 2.0.5
 
 ### Changed
